@@ -2,36 +2,82 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const projects = [
+interface Project {
+  id: number;
+  title: string;
+  tech: string;
+  tag: string;
+  tags?: string[];
+  img: string;
+  github: string;
+  live: string;
+  adminLive?: string;
+  color: string;
+  desc: string;
+  year: string;
+  highlights?: string[];
+}
+
+const projects: Project[] = [
   {
     id: 1,
-    title: "Job Portal",
+    title: "Foodiffin",
     tech: "Next.js",
-    tag: "React",
-    img: "/Job.png",
-    github: "https://github.com/yashkhatri738/hire-seek-pulse",
-    live: "https://hire-seek-pulse.vercel.app/",
-    color: "#3b82f6",
-    desc: "Full-stack job portal with auth, job listings, and applications.",
+    tag: "Next.js",
+    tags: ["Next.js", "React"],
+    img: "/foodiffin.png",
+    github: "https://github.com/yashkhatri738/foodiffin",
+    live: "https://foodiffin.vercel.app/",
+    adminLive: "https://foodiffin.vercel.app/admin/dashboard",
+    color: "#f97316",
+    desc: "Full-stack food ordering & tiffin subscription platform with restaurant management, order handling, and custom restaurant admin dashboard created via profile section.",
     year: "2025",
+    highlights: [
+      "Next.js",
+      "Admin Dashboard",
+      "Tiffin Subscriptions",
+      "Restaurant Mgmt",
+    ],
   },
   {
     id: 2,
+    title: "HireNest (Job Portal)",
+    tech: "Next.js",
+    tag: "Next.js",
+    tags: ["Next.js", "React"],
+    img: "/HireNest.png",
+    github: "https://github.com/yashkhatri738/hire-seek-pulse",
+    live: "https://hire-seek-pulse.vercel.app/",
+    color: "#3b82f6",
+    desc: "Full-stack job portal with role-based auth, job listings, application workflow, and recruiter dashboard.",
+    year: "2025",
+    highlights: [
+      "Next.js",
+      "Role-based Auth",
+      "Job Listings",
+      "Applications",
+    ],
+  },
+  {
+    id: 3,
     title: "Crypto Clone",
     tech: "React.js",
     tag: "React",
+    tags: ["React"],
     img: "/Screenshot (30).png",
     github: "https://github.com/yashkhatri738/Crypto_clone",
     live: "https://yash-crypto.netlify.app/",
     color: "#f7931a",
     desc: "Live crypto tracker with real-time prices, charts & market data.",
     year: "2024",
+    highlights: ["React.js", "Crypto APIs", "Real-time Charts"],
   },
   {
-    id: 3,
+    id: 4,
     title: "YouTube Clone",
     tech: "React.js",
     tag: "React",
+    tags: ["React"],
     img: "/Screenshot (29).png",
     github:
       "https://github.com/yashkhatri738/YouTube_Clone/tree/main/YouTube_clone",
@@ -39,48 +85,56 @@ const projects = [
     color: "#ff0000",
     desc: "Full YouTube UI clone with search, video player & responsive layout.",
     year: "2024",
+    highlights: ["React.js", "YouTube API", "Video Player"],
   },
   {
-    id: 4,
+    id: 5,
     title: "E-Commerce Store",
     tech: "React.js",
     tag: "React",
+    tags: ["React"],
     img: "/Screenshot (108).png",
     github: "https://github.com/yashkhatri738/ColorGenreto",
     live: "https://yash-e-store.netlify.app/",
     color: "#10b981",
     desc: "Shopping app with cart, product listing and smooth UX.",
     year: "2024",
+    highlights: ["React.js", "Cart System", "Responsive Store"],
   },
   {
-    id: 5,
+    id: 6,
     title: "ColorGenretor",
     tech: "CSS / JS",
     tag: "CSS",
+    tags: ["CSS"],
     img: "/Color.png",
     github: "https://github.com/yashkhatri738/ColorGenretor",
     live: "https://color-genretor.vercel.app/",
     color: "#a78bfa",
     desc: "Random color palette generator with copy-to-clipboard and live preview.",
     year: "2023",
+    highlights: ["Vanilla JS", "Color Palettes", "Clipboard API"],
   },
   {
-    id: 6,
+    id: 7,
     title: "Food Web",
     tech: "HTML / CSS",
     tag: "HTML",
+    tags: ["HTML"],
     img: "/Screenshot (111).png",
     github: "https://github.com/yashkhatri738/Food_web",
     live: "https://yashkhatri738.github.io/Food_web/",
     color: "#f59e0b",
     desc: "Restaurant landing page with responsive design and smooth navigation.",
     year: "2023",
+    highlights: ["HTML5", "Modern CSS", "Landing Page"],
   },
   {
-    id: 7,
+    id: 8,
     title: "Netflix Clone",
     tech: "React.js",
     tag: "React",
+    tags: ["React"],
     img: "/laptop_thumbnail.png",
     github:
       "https://github.com/yashkhatri738/Netflix-React/tree/main/netflix_react",
@@ -88,10 +142,11 @@ const projects = [
     color: "#e50914",
     desc: "Netflix UI with auth flow, movie browsing and responsive player.",
     year: "2024",
+    highlights: ["React.js", "Movie Browser", "Responsive Player"],
   },
 ];
 
-const filters = ["All", "React", "CSS", "HTML"];
+const filters = ["All", "Next.js", "React", "CSS", "HTML"];
 
 function useInView(ref: React.RefObject<HTMLElement | null>, threshold = 0.1) {
   const [inView, setInView] = useState(false);
@@ -113,7 +168,7 @@ function ProjectCard({
   index,
   inView,
 }: {
-  project: (typeof projects)[0];
+  project: Project;
   index: number;
   inView: boolean;
 }) {
@@ -142,6 +197,7 @@ function ProjectCard({
       onMouseEnter={() => setHovered(true)}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
+      onClick={() => window.open(project.live, "_blank")}
       style={{
         opacity: inView ? 1 : 0,
         transform: inView
@@ -254,18 +310,20 @@ function ProjectCard({
             opacity: hovered ? 1 : 0,
             transform: hovered ? "translateY(0)" : "translateY(10px)",
             transition: "all 0.3s ease",
+            zIndex: 4,
           }}
         >
           <a
             href={project.github}
             target="_blank"
             rel="noreferrer"
+            title="View Code on GitHub"
             onClick={(e) => e.stopPropagation()}
             style={{
               width: 44,
               height: 44,
               borderRadius: "50%",
-              background: "rgba(0,0,0,0.8)",
+              background: "rgba(0,0,0,0.85)",
               border: "1px solid rgba(255,255,255,0.2)",
               display: "flex",
               alignItems: "center",
@@ -275,11 +333,11 @@ function ProjectCard({
               textDecoration: "none",
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.background = "rgba(255,255,255,0.15)";
+              e.currentTarget.style.background = "rgba(255,255,255,0.2)";
               e.currentTarget.style.transform = "scale(1.1)";
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.background = "rgba(0,0,0,0.8)";
+              e.currentTarget.style.background = "rgba(0,0,0,0.85)";
               e.currentTarget.style.transform = "scale(1)";
             }}
           >
@@ -291,6 +349,7 @@ function ProjectCard({
             href={project.live}
             target="_blank"
             rel="noreferrer"
+            title="Open Live Preview"
             onClick={(e) => e.stopPropagation()}
             style={{
               width: 44,
@@ -325,6 +384,52 @@ function ProjectCard({
               <line x1="10" y1="14" x2="21" y2="3" />
             </svg>
           </a>
+          {project.adminLive && (
+            <a
+              href={project.adminLive}
+              target="_blank"
+              rel="noreferrer"
+              title="Admin Dashboard (/admin/dashboard)"
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: "50%",
+                background: "rgba(13, 13, 24, 0.95)",
+                border: `1.5px solid ${project.color}`,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                boxShadow: `0 4px 20px ${project.color}40`,
+                transition: "all 0.2s",
+                textDecoration: "none",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = "scale(1.1)";
+                e.currentTarget.style.background = project.color;
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = "scale(1)";
+                e.currentTarget.style.background = "rgba(13, 13, 24, 0.95)";
+              }}
+            >
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="white"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="14" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+              </svg>
+            </a>
+          )}
         </div>
       </div>
 
@@ -368,6 +473,35 @@ function ProjectCard({
           {project.desc}
         </p>
 
+        {/* Highlight tags */}
+        {project.highlights && (
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "6px",
+              marginTop: "12px",
+            }}
+          >
+            {project.highlights.map((h) => (
+              <span
+                key={h}
+                style={{
+                  fontSize: "10.5px",
+                  padding: "2px 8px",
+                  borderRadius: "6px",
+                  background: `${project.color}15`,
+                  border: `1px solid ${project.color}35`,
+                  color: "rgba(255,255,255,0.75)",
+                  fontFamily: "'Outfit', sans-serif",
+                }}
+              >
+                {h}
+              </span>
+            ))}
+          </div>
+        )}
+
         {/* Bottom row */}
         <div
           style={{
@@ -379,14 +513,22 @@ function ProjectCard({
             borderTop: "1px solid rgba(255,255,255,0.05)",
           }}
         >
-          <div style={{ display: "flex", gap: "8px" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              flexWrap: "wrap",
+            }}
+          >
             <a
               href={project.github}
               target="_blank"
               rel="noreferrer"
+              onClick={(e) => e.stopPropagation()}
               style={{
                 fontSize: "11px",
-                color: "rgba(255,255,255,0.35)",
+                color: "rgba(255,255,255,0.4)",
                 fontFamily: "'Outfit'",
                 textDecoration: "none",
                 display: "flex",
@@ -396,7 +538,7 @@ function ProjectCard({
               }}
               onMouseEnter={(e) => (e.currentTarget.style.color = "#fff")}
               onMouseLeave={(e) =>
-                (e.currentTarget.style.color = "rgba(255,255,255,0.35)")
+                (e.currentTarget.style.color = "rgba(255,255,255,0.4)")
               }
             >
               <svg
@@ -416,6 +558,7 @@ function ProjectCard({
               href={project.live}
               target="_blank"
               rel="noreferrer"
+              onClick={(e) => e.stopPropagation()}
               style={{
                 fontSize: "11px",
                 color: project.color,
@@ -424,6 +567,7 @@ function ProjectCard({
                 display: "flex",
                 alignItems: "center",
                 gap: "4px",
+                fontWeight: 500,
               }}
             >
               <svg
@@ -440,6 +584,55 @@ function ProjectCard({
               </svg>
               Live
             </a>
+            {project.adminLive && (
+              <>
+                <span
+                  style={{ color: "rgba(255,255,255,0.1)", fontSize: "11px" }}
+                >
+                  ·
+                </span>
+                <a
+                  href={project.adminLive}
+                  target="_blank"
+                  rel="noreferrer"
+                  title="Admin Dashboard (Manage restaurants, subscriptions, orders)"
+                  onClick={(e) => e.stopPropagation()}
+                  style={{
+                    fontSize: "11px",
+                    color: project.color,
+                    fontFamily: "'Outfit'",
+                    textDecoration: "none",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "4px",
+                    fontWeight: 500,
+                  }}
+                  onMouseEnter={(e) =>
+                    (e.currentTarget.style.textDecoration = "underline")
+                  }
+                  onMouseLeave={(e) =>
+                    (e.currentTarget.style.textDecoration = "none")
+                  }
+                >
+                  <svg
+                    width="11"
+                    height="11"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <rect x="3" y="3" width="7" height="7" rx="1" />
+                    <rect x="14" y="3" width="7" height="7" rx="1" />
+                    <rect x="14" y="14" width="7" height="7" rx="1" />
+                    <rect x="3" y="14" width="7" height="7" rx="1" />
+                  </svg>
+                  Admin
+                </a>
+              </>
+            )}
           </div>
           <div
             style={{
@@ -496,10 +689,21 @@ export default function PortfolioSection({
   const inView = useInView(sectionRef, 0.05);
   const [activeFilter, setActiveFilter] = useState("All");
 
+  const getFilterCount = (f: string) => {
+    if (f === "All") return projects.length;
+    return projects.filter((p) => {
+      if (p.tags) return p.tags.includes(f);
+      return p.tag === f || p.tech.includes(f);
+    }).length;
+  };
+
   const filtered =
     activeFilter === "All"
       ? projects
-      : projects.filter((p) => p.tag === activeFilter);
+      : projects.filter((p) => {
+          if (p.tags) return p.tags.includes(activeFilter);
+          return p.tag === activeFilter || p.tech.includes(activeFilter);
+        });
 
   return (
     <>
@@ -654,45 +858,56 @@ export default function PortfolioSection({
                 flexWrap: "wrap",
               }}
             >
-              {filters.map((f) => (
-                <button
-                  key={f}
-                  onClick={() => setActiveFilter(f)}
-                  style={{
-                    padding: "8px 20px",
-                    borderRadius: "40px",
-                    border: `1px solid ${activeFilter === f ? "rgba(167,139,250,0.5)" : "rgba(255,255,255,0.08)"}`,
-                    background:
-                      activeFilter === f
-                        ? "rgba(167,139,250,0.12)"
-                        : "transparent",
-                    color:
-                      activeFilter === f ? "#a78bfa" : "rgba(255,255,255,0.4)",
-                    fontSize: "13px",
-                    fontFamily: "'Outfit', sans-serif",
-                    cursor: "pointer",
-                    transition: "all 0.2s ease",
-                    fontWeight: activeFilter === f ? 500 : 400,
-                    outline: "none",
-                  }}
-                >
-                  {f}
-                  {f === "All" && (
+              {filters.map((f) => {
+                const count = getFilterCount(f);
+                return (
+                  <button
+                    key={f}
+                    onClick={() => setActiveFilter(f)}
+                    style={{
+                      padding: "8px 18px",
+                      borderRadius: "40px",
+                      border: `1px solid ${activeFilter === f ? "rgba(167,139,250,0.5)" : "rgba(255,255,255,0.08)"}`,
+                      background:
+                        activeFilter === f
+                          ? "rgba(167,139,250,0.12)"
+                          : "transparent",
+                      color:
+                        activeFilter === f
+                          ? "#a78bfa"
+                          : "rgba(255,255,255,0.4)",
+                      fontSize: "13px",
+                      fontFamily: "'Outfit', sans-serif",
+                      cursor: "pointer",
+                      transition: "all 0.2s ease",
+                      fontWeight: activeFilter === f ? 500 : 400,
+                      outline: "none",
+                      display: "inline-flex",
+                      alignItems: "center",
+                    }}
+                  >
+                    {f}
                     <span
                       style={{
                         marginLeft: "6px",
                         padding: "1px 7px",
                         borderRadius: "10px",
-                        background: "rgba(167,139,250,0.15)",
+                        background:
+                          activeFilter === f
+                            ? "rgba(167,139,250,0.2)"
+                            : "rgba(255,255,255,0.06)",
                         fontSize: "10px",
-                        color: "#a78bfa",
+                        color:
+                          activeFilter === f
+                            ? "#a78bfa"
+                            : "rgba(255,255,255,0.4)",
                       }}
                     >
-                      {projects.length}
+                      {count}
                     </span>
-                  )}
-                </button>
-              ))}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
