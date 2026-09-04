@@ -138,7 +138,7 @@ const projects: Project[] = [
     img: "/laptop_thumbnail.png",
     github:
       "https://github.com/yashkhatri738/Netflix-React/tree/main/netflix_react",
-    live: "https://yash-netfliix.netlify.app/login",
+    live: "https://nettfflix-clone.netlify.app/",
     color: "#e50914",
     desc: "Netflix UI with auth flow, movie browsing and responsive player.",
     year: "2024",
