@@ -173,8 +173,11 @@ function ProjectCard({
   inView: boolean;
 }) {
   const [hovered, setHovered] = useState(false);
+  const [showOptions, setShowOptions] = useState(false);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const cardRef = useRef<HTMLDivElement>(null);
+
+  const isOptionsVisible = hovered || showOptions;
 
   const handleMouseMove = (e: React.MouseEvent) => {
     if (!cardRef.current) return;
@@ -191,17 +194,22 @@ function ProjectCard({
     setTilt({ x: 0, y: 0 });
   };
 
+  const handleCardClick = () => {
+    // On mobile / click: Toggle options overlay instead of redirecting!
+    setShowOptions((prev) => !prev);
+  };
+
   return (
     <div
       ref={cardRef}
       onMouseEnter={() => setHovered(true)}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      onClick={() => window.open(project.live, "_blank")}
+      onClick={handleCardClick}
       style={{
         opacity: inView ? 1 : 0,
         transform: inView
-          ? `perspective(900px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) translateY(${hovered ? -8 : 0}px)`
+          ? `perspective(900px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) translateY(${isOptionsVisible ? -8 : 0}px)`
           : "translateY(50px)",
         transition: inView
           ? `opacity 0.6s ease ${index * 0.1}s, transform 0.08s ease`
@@ -211,8 +219,8 @@ function ProjectCard({
         borderRadius: "20px",
         overflow: "hidden",
         background: "#0d0d18",
-        border: `1px solid ${hovered ? project.color + "50" : "rgba(255,255,255,0.07)"}`,
-        boxShadow: hovered
+        border: `1px solid ${isOptionsVisible ? project.color + "50" : "rgba(255,255,255,0.07)"}`,
+        boxShadow: isOptionsVisible
           ? `0 20px 60px ${project.color}25, 0 0 0 1px ${project.color}30`
           : "none",
         transformStyle: "preserve-3d",
@@ -235,7 +243,7 @@ function ProjectCard({
             objectFit: "cover",
             display: "block",
             transition: "transform 0.5s ease",
-            transform: hovered ? "scale(1.08)" : "scale(1)",
+            transform: isOptionsVisible ? "scale(1.06)" : "scale(1)",
           }}
         />
 
@@ -248,13 +256,13 @@ function ProjectCard({
           }}
         />
 
-        {/* Colored tint on hover */}
+        {/* Colored tint on hover / options */}
         <div
           style={{
             position: "absolute",
             inset: 0,
             background: project.color + "15",
-            opacity: hovered ? 1 : 0,
+            opacity: isOptionsVisible ? 1 : 0,
             transition: "opacity 0.4s",
           }}
         />
@@ -298,138 +306,214 @@ function ProjectCard({
           {project.tech}
         </div>
 
-        {/* Action buttons on hover */}
+        {/* Action buttons overlay (Hover on desktop, Tap/Click on mobile) */}
         <div
           style={{
             position: "absolute",
             inset: 0,
             display: "flex",
+            flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
-            gap: "12px",
-            opacity: hovered ? 1 : 0,
-            transform: hovered ? "translateY(0)" : "translateY(10px)",
-            transition: "all 0.3s ease",
-            zIndex: 4,
+            background: isOptionsVisible ? "rgba(10, 10, 22, 0.82)" : "transparent",
+            backdropFilter: isOptionsVisible ? "blur(8px)" : "none",
+            WebkitBackdropFilter: isOptionsVisible ? "blur(8px)" : "none",
+            opacity: isOptionsVisible ? 1 : 0,
+            transform: isOptionsVisible ? "scale(1)" : "scale(0.96)",
+            pointerEvents: isOptionsVisible ? "auto" : "none",
+            transition: "all 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
+            zIndex: 10,
+            padding: "16px",
+          }}
+          onClick={(e) => {
+            e.stopPropagation();
+            setShowOptions(false);
           }}
         >
-          <a
-            href={project.github}
-            target="_blank"
-            rel="noreferrer"
-            title="View Code on GitHub"
-            onClick={(e) => e.stopPropagation()}
+          <div
             style={{
-              width: 44,
-              height: 44,
-              borderRadius: "50%",
-              background: "rgba(0,0,0,0.85)",
-              border: "1px solid rgba(255,255,255,0.2)",
+              fontSize: "11px",
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              color: "rgba(255,255,255,0.75)",
+              fontFamily: "'Syne', sans-serif",
+              fontWeight: 600,
+              marginBottom: "12px",
+            }}
+          >
+            Project Options
+          </div>
+
+          <div
+            style={{
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              backdropFilter: "blur(12px)",
-              transition: "all 0.2s",
-              textDecoration: "none",
+              gap: "10px",
+              flexWrap: "wrap",
             }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = "rgba(255,255,255,0.2)";
-              e.currentTarget.style.transform = "scale(1.1)";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = "rgba(0,0,0,0.85)";
-              e.currentTarget.style.transform = "scale(1)";
-            }}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="white">
-              <path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z" />
-            </svg>
-          </a>
-          <a
-            href={project.live}
-            target="_blank"
-            rel="noreferrer"
-            title="Open Live Preview"
             onClick={(e) => e.stopPropagation()}
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: "50%",
-              background: project.color,
-              border: "none",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              boxShadow: `0 4px 20px ${project.color}60`,
-              transition: "all 0.2s",
-              textDecoration: "none",
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = "scale(1.1)";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = "scale(1)";
-            }}
           >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="white"
-              strokeWidth="2.5"
-            >
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-              <polyline points="15 3 21 3 21 9" />
-              <line x1="10" y1="14" x2="21" y2="3" />
-            </svg>
-          </a>
-          {project.adminLive && (
+            {/* View Code (GitHub) */}
             <a
-              href={project.adminLive}
+              href={project.github}
               target="_blank"
               rel="noreferrer"
-              title="Admin Dashboard (/admin/dashboard)"
+              title="View Code on GitHub"
               onClick={(e) => e.stopPropagation()}
               style={{
-                width: 44,
-                height: 44,
-                borderRadius: "50%",
-                background: "rgba(13, 13, 24, 0.95)",
-                border: `1.5px solid ${project.color}`,
-                display: "flex",
+                display: "inline-flex",
                 alignItems: "center",
-                justifyContent: "center",
-                boxShadow: `0 4px 20px ${project.color}40`,
-                transition: "all 0.2s",
+                gap: "7px",
+                padding: "8px 15px",
+                borderRadius: "24px",
+                background: "rgba(20, 20, 32, 0.9)",
+                border: "1px solid rgba(255,255,255,0.25)",
+                color: "#ffffff",
+                fontSize: "12.5px",
+                fontWeight: 600,
+                fontFamily: "'Outfit', sans-serif",
                 textDecoration: "none",
+                boxShadow: "0 4px 16px rgba(0,0,0,0.4)",
+                transition: "all 0.2s ease",
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.transform = "scale(1.1)";
-                e.currentTarget.style.background = project.color;
+                e.currentTarget.style.background = "rgba(255,255,255,0.2)";
+                e.currentTarget.style.transform = "translateY(-2px)";
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.transform = "scale(1)";
-                e.currentTarget.style.background = "rgba(13, 13, 24, 0.95)";
+                e.currentTarget.style.background = "rgba(20, 20, 32, 0.9)";
+                e.currentTarget.style.transform = "translateY(0)";
+              }}
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="white">
+                <path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z" />
+              </svg>
+              <span>Code</span>
+            </a>
+
+            {/* Live Demo */}
+            <a
+              href={project.live}
+              target="_blank"
+              rel="noreferrer"
+              title="Open Live Preview"
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "7px",
+                padding: "8px 16px",
+                borderRadius: "24px",
+                background: project.color,
+                border: `1px solid ${project.color}`,
+                color: "#ffffff",
+                fontSize: "12.5px",
+                fontWeight: 600,
+                fontFamily: "'Outfit', sans-serif",
+                textDecoration: "none",
+                boxShadow: `0 4px 20px ${project.color}60`,
+                transition: "all 0.2s ease",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = "translateY(-2px) scale(1.03)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = "translateY(0) scale(1)";
               }}
             >
               <svg
-                width="17"
-                height="17"
+                width="14"
+                height="14"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="white"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                strokeWidth="2.5"
               >
-                <rect x="3" y="3" width="7" height="7" rx="1" />
-                <rect x="14" y="3" width="7" height="7" rx="1" />
-                <rect x="14" y="14" width="7" height="7" rx="1" />
-                <rect x="3" y="14" width="7" height="7" rx="1" />
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                <polyline points="15 3 21 3 21 9" />
+                <line x1="10" y1="14" x2="21" y2="3" />
               </svg>
+              <span>Live Demo</span>
             </a>
-          )}
+
+            {/* Admin Dashboard */}
+            {project.adminLive && (
+              <a
+                href={project.adminLive}
+                target="_blank"
+                rel="noreferrer"
+                title="Admin Dashboard"
+                onClick={(e) => e.stopPropagation()}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "7px",
+                  padding: "8px 15px",
+                  borderRadius: "24px",
+                  background: "rgba(13, 13, 24, 0.95)",
+                  border: `1.5px solid ${project.color}`,
+                  color: "#ffffff",
+                  fontSize: "12.5px",
+                  fontWeight: 600,
+                  fontFamily: "'Outfit', sans-serif",
+                  textDecoration: "none",
+                  boxShadow: `0 4px 20px ${project.color}40`,
+                  transition: "all 0.2s ease",
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = "translateY(-2px)";
+                  e.currentTarget.style.background = project.color;
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = "translateY(0)";
+                  e.currentTarget.style.background = "rgba(13, 13, 24, 0.95)";
+                }}
+              >
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="white"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <rect x="3" y="3" width="7" height="7" rx="1" />
+                  <rect x="14" y="3" width="7" height="7" rx="1" />
+                  <rect x="14" y="14" width="7" height="7" rx="1" />
+                  <rect x="3" y="14" width="7" height="7" rx="1" />
+                </svg>
+                <span>Admin</span>
+              </a>
+            )}
+          </div>
+
+          {/* Dismiss hint on mobile */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowOptions(false);
+            }}
+            style={{
+              marginTop: "12px",
+              background: "rgba(255,255,255,0.08)",
+              border: "1px solid rgba(255,255,255,0.12)",
+              borderRadius: "12px",
+              color: "rgba(255,255,255,0.65)",
+              fontSize: "10.5px",
+              fontFamily: "'Outfit', sans-serif",
+              cursor: "pointer",
+              padding: "4px 10px",
+              display: "flex",
+              alignItems: "center",
+              gap: "4px",
+            }}
+          >
+            <span>✕</span> Tap to close options
+          </button>
         </div>
       </div>
 
@@ -438,13 +522,13 @@ function ProjectCard({
         {/* Colored accent bar */}
         <div
           style={{
-            width: hovered ? "48px" : "24px",
+            width: isOptionsVisible ? "48px" : "24px",
             height: "2px",
             background: project.color,
             borderRadius: "2px",
             marginBottom: "12px",
             transition: "width 0.4s ease",
-            boxShadow: hovered ? `0 0 10px ${project.color}80` : "none",
+            boxShadow: isOptionsVisible ? `0 0 10px ${project.color}80` : "none",
           }}
         />
 
@@ -634,7 +718,12 @@ function ProjectCard({
               </>
             )}
           </div>
-          <div
+          <a
+            href={project.live}
+            target="_blank"
+            rel="noreferrer"
+            title="Open Live Preview"
+            onClick={(e) => e.stopPropagation()}
             style={{
               width: 28,
               height: 28,
@@ -644,9 +733,10 @@ function ProjectCard({
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              opacity: hovered ? 1 : 0,
-              transform: hovered ? "rotate(0deg)" : "rotate(-45deg)",
+              opacity: isOptionsVisible ? 1 : 0.6,
+              transform: isOptionsVisible ? "rotate(0deg)" : "rotate(-45deg)",
               transition: "all 0.3s ease",
+              textDecoration: "none",
             }}
           >
             <svg
@@ -660,7 +750,7 @@ function ProjectCard({
               <line x1="7" y1="17" x2="17" y2="7" />
               <polyline points="7 7 17 7 17 17" />
             </svg>
-          </div>
+          </a>
         </div>
       </div>
 
@@ -672,7 +762,7 @@ function ProjectCard({
           background: `linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 50%, rgba(255,255,255,0.02) 100%)`,
           pointerEvents: "none",
           borderRadius: "20px",
-          opacity: hovered ? 1 : 0,
+          opacity: isOptionsVisible ? 1 : 0,
           transition: "opacity 0.3s",
         }}
       />
@@ -682,8 +772,10 @@ function ProjectCard({
 
 export default function PortfolioSection({
   activeSection,
+  theme = "violet",
 }: {
-  activeSection: string;
+  activeSection?: string;
+  theme?: "violet" | "cyber";
 }) {
   const sectionRef = useRef<HTMLElement>(null);
   const inView = useInView(sectionRef, 0.05);
@@ -718,11 +810,24 @@ export default function PortfolioSection({
         id="portfolio"
         style={{
           position: "relative",
-          padding: "100px 0 120px",
+          padding: "120px 0 90px",
           background: "#080810",
           overflow: "hidden",
         }}
       >
+        {/* Top divider from Skills */}
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            height: "1px",
+            background:
+              "linear-gradient(90deg, transparent, rgba(167,139,250,0.3), rgba(96,165,250,0.3), transparent)",
+            zIndex: 5,
+          }}
+        />
         {/* Background effects */}
         <div
           style={{
@@ -779,31 +884,35 @@ export default function PortfolioSection({
               transition: "all 0.7s ease",
             }}
           >
+            {/* Pill badge */}
             <div
+              className="portfolio-pill-badge"
               style={{
                 display: "inline-flex",
                 alignItems: "center",
                 gap: "8px",
                 padding: "5px 16px",
-                border: "1px solid rgba(167,139,250,0.25)",
+                border: `1px solid ${theme === "cyber" ? "rgba(16,185,129,0.35)" : "rgba(167,139,250,0.25)"}`,
                 borderRadius: "40px",
-                background: "rgba(167,139,250,0.06)",
+                background: theme === "cyber" ? "rgba(16,185,129,0.08)" : "rgba(167,139,250,0.06)",
                 marginBottom: "20px",
               }}
             >
               <div
+                className="portfolio-pill-dot"
                 style={{
                   width: 6,
                   height: 6,
                   borderRadius: "50%",
-                  background: "#a78bfa",
+                  background: theme === "cyber" ? "#10b981" : "#a78bfa",
                   animation: "blink 2s infinite",
                 }}
               />
               <span
+                className="portfolio-pill-text"
                 style={{
                   fontSize: "11px",
-                  color: "#a78bfa",
+                  color: theme === "cyber" ? "#10b981" : "#a78bfa",
                   fontFamily: "'Outfit', sans-serif",
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
@@ -824,13 +933,7 @@ export default function PortfolioSection({
               }}
             >
               Selected{" "}
-              <span
-                style={{
-                  background: "linear-gradient(135deg, #a78bfa, #60a5fa)",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                }}
-              >
+              <span className="portfolio-heading-gradient">
                 Projects
               </span>
             </h2>
@@ -864,17 +967,28 @@ export default function PortfolioSection({
                   <button
                     key={f}
                     onClick={() => setActiveFilter(f)}
+                    className={`project-filter-btn ${activeFilter === f ? "project-filter-active" : ""}`}
                     style={{
                       padding: "8px 18px",
                       borderRadius: "40px",
-                      border: `1px solid ${activeFilter === f ? "rgba(167,139,250,0.5)" : "rgba(255,255,255,0.08)"}`,
+                      border: `1px solid ${
+                        activeFilter === f
+                          ? theme === "cyber"
+                            ? "rgba(16,185,129,0.6)"
+                            : "rgba(167,139,250,0.5)"
+                          : "rgba(255,255,255,0.08)"
+                      }`,
                       background:
                         activeFilter === f
-                          ? "rgba(167,139,250,0.12)"
+                          ? theme === "cyber"
+                            ? "rgba(16,185,129,0.15)"
+                            : "rgba(167,139,250,0.12)"
                           : "transparent",
                       color:
                         activeFilter === f
-                          ? "#a78bfa"
+                          ? theme === "cyber"
+                            ? "#10b981"
+                            : "#a78bfa"
                           : "rgba(255,255,255,0.4)",
                       fontSize: "13px",
                       fontFamily: "'Outfit', sans-serif",
@@ -888,18 +1002,23 @@ export default function PortfolioSection({
                   >
                     {f}
                     <span
+                      className={`project-filter-count ${activeFilter === f ? "project-filter-count-active" : ""}`}
                       style={{
                         marginLeft: "6px",
                         padding: "1px 7px",
                         borderRadius: "10px",
                         background:
                           activeFilter === f
-                            ? "rgba(167,139,250,0.2)"
+                            ? theme === "cyber"
+                              ? "rgba(16,185,129,0.25)"
+                              : "rgba(167,139,250,0.2)"
                             : "rgba(255,255,255,0.06)",
                         fontSize: "10px",
                         color:
                           activeFilter === f
-                            ? "#a78bfa"
+                            ? theme === "cyber"
+                              ? "#10b981"
+                              : "#a78bfa"
                             : "rgba(255,255,255,0.4)",
                       }}
                     >
@@ -996,6 +1115,28 @@ export default function PortfolioSection({
               </svg>
             </a>
           </div>
+        </div>
+
+        {/* Section divider between Projects and Contact */}
+        <div
+          style={{
+            marginTop: "110px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: "100%",
+          }}
+        >
+          <div
+            className="section-divider-line"
+            style={{
+              width: "100%",
+              maxWidth: 1100,
+              height: "1px",
+              background:
+                "linear-gradient(90deg, transparent, rgba(96,165,250,0.4), rgba(251,113,133,0.4), transparent)",
+            }}
+          />
         </div>
 
         <style>{`

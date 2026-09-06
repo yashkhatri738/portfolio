@@ -64,7 +64,6 @@ header,
   pointer-events: all !important;
   animation: none !important;
   min-height: unset !important;
-  padding: 0 !important;
 }
 
 /* Kill the scaleAnim that flashes sections */
@@ -118,7 +117,195 @@ header,
    ================================================ */
 #home,
 #about,
+#skills,
 #portfolio,
 #contact {
   scroll-margin-top: 0px;
+}
+
+/* ================================================
+   GRADIENT TEXT HEADINGS & NUMBERS (DEFAULT THEME)
+   ================================================ */
+.stat-card-number,
+.about-heading-gradient,
+.portfolio-heading-gradient {
+  background: linear-gradient(135deg, #a78bfa 0%, #60a5fa 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  display: inline-block !important;
+}
+
+.contact-heading-gradient {
+  background: linear-gradient(135deg, #fb7185 0%, #a78bfa 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  display: inline-block !important;
+}
+
+/* ================================================
+   CYBER EMERALD / ELECTRIC MATRIX THEME (EYE-FRIENDLY DARK MODE)
+   ================================================ */
+body.cyber-theme {
+  background-color: #050c12 !important;
+  color: #e2e8f0 !important;
+}
+
+body.cyber-theme main {
+  background: #050c12 !important;
+}
+
+body.cyber-theme #about {
+  background: #071018 !important;
+}
+
+body.cyber-theme #skills {
+  background: #050c12 !important;
+}
+
+body.cyber-theme #portfolio {
+  background: #071018 !important;
+}
+
+body.cyber-theme #contact {
+  background: #050c12 !important;
+}
+
+/* Gradient text accents in cyber theme */
+body.cyber-theme .portfolio-heading-gradient,
+body.cyber-theme .about-heading-gradient,
+body.cyber-theme .contact-heading-gradient,
+body.cyber-theme .stat-card-number,
+body.cyber-theme h2 span,
+body.cyber-theme h3 span {
+  background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  display: inline-block !important;
+}
+
+/* Filter tabs in Selected Projects */
+body.cyber-theme .project-filter-btn.project-filter-active {
+  border-color: rgba(16, 185, 129, 0.6) !important;
+  background: rgba(16, 185, 129, 0.15) !important;
+  color: #10b981 !important;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.25) !important;
+}
+
+body.cyber-theme .project-filter-count-active {
+  background: rgba(16, 185, 129, 0.25) !important;
+  color: #10b981 !important;
+}
+
+/* Category tabs in Tech Stack */
+body.cyber-theme .category-tab-ai.category-tab-active {
+  border-color: rgba(16, 185, 129, 0.6) !important;
+  background: rgba(16, 185, 129, 0.15) !important;
+  color: #10b981 !important;
+}
+
+/* Pill badges across all sections */
+body.cyber-theme .portfolio-pill-badge,
+body.cyber-theme .about-pill-badge,
+body.cyber-theme .skills-pill-badge,
+body.cyber-theme .contact-pill-badge,
+body.cyber-theme .hero-role-badge {
+  border-color: rgba(16, 185, 129, 0.35) !important;
+  background: rgba(16, 185, 129, 0.08) !important;
+}
+
+body.cyber-theme .portfolio-pill-dot,
+body.cyber-theme .about-pill-dot,
+body.cyber-theme .skills-pill-dot,
+body.cyber-theme .contact-pill-dot {
+  background: #10b981 !important;
+  box-shadow: 0 0 10px #10b981 !important;
+}
+
+body.cyber-theme .portfolio-pill-text,
+body.cyber-theme .about-pill-text,
+body.cyber-theme .skills-pill-text,
+body.cyber-theme .contact-pill-text,
+body.cyber-theme .hero-role-text,
+body.cyber-theme .contact-role-text {
+  color: #10b981 !important;
+}
+
+/* Stat card icon in About */
+body.cyber-theme .stat-card-icon {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(6, 182, 212, 0.2)) !important;
+  border-color: rgba(16, 185, 129, 0.35) !important;
+}
+
+/* Download CV button in cyber theme */
+body.cyber-theme .about-cv-btn,
+body.cyber-theme a[style*="linear-gradient(135deg, #a78bfa"] {
+  background: linear-gradient(135deg, #10b981, #06b6d4) !important;
+  box-shadow: 0 8px 30px rgba(16, 185, 129, 0.35) !important;
+  color: #050c12 !important;
+}
+
+/* Contact submit button in cyber theme */
+body.cyber-theme .contact-submit-btn {
+  background: linear-gradient(135deg, #10b981, #06b6d4) !important;
+  box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4) !important;
+  color: #050c12 !important;
+}
+
+/* Contact avatar badge */
+body.cyber-theme .contact-avatar-badge {
+  background: linear-gradient(135deg, #10b981, #06b6d4) !important;
+  color: #050c12 !important;
+}
+
+/* Active navigation button in cyber theme */
+body.cyber-theme .active-nav-item,
+body.cyber-theme div[style*="linear-gradient(135deg, #fb7185, #a78bfa)"],
+body.cyber-theme div[style*="linear-gradient(135deg,#fb7185,#a78bfa)"] {
+  background: linear-gradient(135deg, #10b981, #06b6d4) !important;
+  box-shadow: 0 4px 20px rgba(16, 185, 129, 0.45) !important;
+  color: #050c12 !important;
+}
+
+body.cyber-theme .active-nav-dot {
+  background: #06b6d4 !important;
+  box-shadow: 0 0 10px #06b6d4, 0 0 20px #06b6d4 !important;
+}
+
+/* Hero conic rotating glow */
+body.cyber-theme .hero-img-glow {
+  background: conic-gradient(from 0deg, #10b981, #06b6d4, #10b981, #34d399) !important;
+}
+
+/* Section divider lines */
+body.cyber-theme .section-divider-line,
+body.cyber-theme [style*="linear-gradient(90deg, transparent, rgba(167,139,250"],
+body.cyber-theme [style*="linear-gradient(90deg, transparent, rgba(96,165,250"] {
+  background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.45), rgba(6, 182, 212, 0.45), transparent) !important;
+}
+
+/* Form input focus state */
+body.cyber-theme input:focus,
+body.cyber-theme textarea:focus {
+  border-color: rgba(16, 185, 129, 0.6) !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important;
+}
+
+/* Selection */
+body.cyber-theme ::selection {
+  background: rgba(16, 185, 129, 0.35);
+  color: #fff;
+}
+
+/* Scrollbar in cyber mode */
+body.cyber-theme::-webkit-scrollbar-thumb {
+  background: rgba(16, 185, 129, 0.4);
+}
+body.cyber-theme::-webkit-scrollbar-thumb:hover {
+  background: rgba(6, 182, 212, 0.7);
 }

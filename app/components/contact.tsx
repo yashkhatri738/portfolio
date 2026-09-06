@@ -189,6 +189,25 @@ const navItems = [
     label: "About",
   },
   {
+    section: "skills",
+    icon: (
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <polyline points="16 18 22 12 16 6" />
+        <polyline points="8 6 2 12 8 18" />
+      </svg>
+    ),
+    label: "Skills",
+  },
+  {
     section: "portfolio",
     icon: (
       <svg
@@ -243,10 +262,12 @@ export default function ContactSection({
   activeSection,
   handleNavClick,
   toggleTheme,
+  theme = "violet",
 }: {
   activeSection: string;
   handleNavClick: (id: string) => void;
   toggleTheme: () => void;
+  theme?: "violet" | "cyber";
 }) {
   const sectionRef = useRef<HTMLElement>(null);
   const inView = useInView(sectionRef, 0.05);
@@ -328,11 +349,24 @@ export default function ContactSection({
         id="contact"
         style={{
           position: "relative",
-          padding: "100px 0 140px",
+          padding: "120px 0 140px",
           background: "#080810",
           overflow: "hidden",
         }}
       >
+        {/* Top divider from Projects */}
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            height: "1px",
+            background:
+              "linear-gradient(90deg, transparent, rgba(96,165,250,0.3), rgba(251,113,133,0.3), transparent)",
+            zIndex: 5,
+          }}
+        />
         {/* BG effects */}
         <div
           style={{
@@ -399,30 +433,33 @@ export default function ContactSection({
             }}
           >
             <div
+              className="contact-pill-badge"
               style={{
                 display: "inline-flex",
                 alignItems: "center",
                 gap: "8px",
                 padding: "5px 16px",
-                border: "1px solid rgba(251,113,133,0.25)",
+                border: `1px solid ${theme === "cyber" ? "rgba(16,185,129,0.35)" : "rgba(251,113,133,0.25)"}`,
                 borderRadius: "40px",
-                background: "rgba(251,113,133,0.06)",
+                background: theme === "cyber" ? "rgba(16,185,129,0.08)" : "rgba(251,113,133,0.06)",
                 marginBottom: "20px",
               }}
             >
               <div
+                className="contact-pill-dot"
                 style={{
                   width: 6,
                   height: 6,
                   borderRadius: "50%",
-                  background: "#fb7185",
+                  background: theme === "cyber" ? "#10b981" : "#fb7185",
                   animation: "contactPulse 2s infinite",
                 }}
               />
               <span
+                className="contact-pill-text"
                 style={{
                   fontSize: "11px",
-                  color: "#fb7185",
+                  color: theme === "cyber" ? "#10b981" : "#fb7185",
                   fontFamily: "'Outfit', sans-serif",
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
@@ -442,13 +479,7 @@ export default function ContactSection({
               }}
             >
               Let's{" "}
-              <span
-                style={{
-                  background: "linear-gradient(135deg, #fb7185, #a78bfa)",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                }}
-              >
+              <span className="contact-heading-gradient">
                 Connect
               </span>
             </h2>
@@ -468,6 +499,7 @@ export default function ContactSection({
 
           {/* Main grid */}
           <div
+            className="contact-main-grid"
             style={{
               display: "grid",
               gridTemplateColumns: "1fr 1.3fr",
@@ -505,15 +537,20 @@ export default function ContactSection({
                   }}
                 >
                   <div
+                    className="contact-avatar-badge"
                     style={{
                       width: 46,
                       height: 46,
                       borderRadius: "12px",
-                      background: "linear-gradient(135deg, #fb7185, #a78bfa)",
+                      background: theme === "cyber"
+                        ? "linear-gradient(135deg, #10b981, #06b6d4)"
+                        : "linear-gradient(135deg, #fb7185, #a78bfa)",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
                       fontSize: "20px",
+                      color: theme === "cyber" ? "#050c12" : "#fff",
+                      fontWeight: 700,
                     }}
                   >
                     Y
@@ -551,7 +588,7 @@ export default function ContactSection({
                   }}
                 >
                   Need a{" "}
-                  <span style={{ color: "#a78bfa" }}>Fullstack Developer</span>{" "}
+                  <span className="contact-role-text" style={{ color: theme === "cyber" ? "#10b981" : "#a78bfa" }}>Fullstack Developer</span>{" "}
                   to bring your ideas to life? I build modern, responsive, and
                   high-performance web apps — from database to UI. Let's build
                   something amazing together!
@@ -564,49 +601,58 @@ export default function ContactSection({
                     gap: "12px",
                   }}
                 >
-                  {contactInfo.map((item, i) => (
-                    <div
-                      key={i}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "12px",
-                        padding: "10px 14px",
-                        borderRadius: "12px",
-                        background: "rgba(255,255,255,0.02)",
-                        border: "1px solid rgba(255,255,255,0.04)",
-                        transition: "all 0.2s",
-                        cursor: item.href ? "pointer" : "default",
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.background =
-                          "rgba(255,255,255,0.04)";
-                        e.currentTarget.style.borderColor = item.color + "30";
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.background =
-                          "rgba(255,255,255,0.02)";
-                        e.currentTarget.style.borderColor =
-                          "rgba(255,255,255,0.04)";
-                      }}
-                      onClick={() => item.href && window.open(item.href)}
-                    >
+                  {contactInfo.map((item, i) => {
+                    const itemColor =
+                      theme === "cyber"
+                        ? item.label === "Languages"
+                          ? "#10b981"
+                          : item.label === "Education"
+                            ? "#06b6d4"
+                            : item.color
+                        : item.color;
+                    return (
                       <div
+                        key={i}
                         style={{
-                          width: 34,
-                          height: 34,
-                          borderRadius: "10px",
-                          background: item.color + "15",
-                          border: `1px solid ${item.color}30`,
                           display: "flex",
                           alignItems: "center",
-                          justifyContent: "center",
-                          color: item.color,
-                          flexShrink: 0,
+                          gap: "12px",
+                          padding: "10px 14px",
+                          borderRadius: "12px",
+                          background: "rgba(255,255,255,0.02)",
+                          border: "1px solid rgba(255,255,255,0.04)",
+                          transition: "all 0.2s",
+                          cursor: item.href ? "pointer" : "default",
                         }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background =
+                            "rgba(255,255,255,0.04)";
+                          e.currentTarget.style.borderColor = itemColor + "30";
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background =
+                            "rgba(255,255,255,0.02)";
+                          e.currentTarget.style.borderColor =
+                            "rgba(255,255,255,0.04)";
+                        }}
+                        onClick={() => item.href && window.open(item.href)}
                       >
-                        {item.icon}
-                      </div>
+                        <div
+                          style={{
+                            width: 34,
+                            height: 34,
+                            borderRadius: "10px",
+                            background: itemColor + "15",
+                            border: `1px solid ${itemColor}30`,
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            color: itemColor,
+                            flexShrink: 0,
+                          }}
+                        >
+                          {item.icon}
+                        </div>
                       <div>
                         <div
                           style={{
@@ -651,7 +697,8 @@ export default function ContactSection({
                         </div>
                       )}
                     </div>
-                  ))}
+                  );
+                })}
                 </div>
               </div>
 
@@ -986,15 +1033,18 @@ export default function ContactSection({
                       <button
                         type="submit"
                         disabled={sending}
+                        className="contact-submit-btn"
                         style={{
                           flex: 1,
                           padding: "14px",
                           borderRadius: "12px",
                           background: sending
-                            ? "rgba(167,139,250,0.3)"
-                            : "linear-gradient(135deg, #fb7185, #a78bfa)",
+                            ? (theme === "cyber" ? "rgba(16,185,129,0.3)" : "rgba(167,139,250,0.3)")
+                            : (theme === "cyber"
+                                ? "linear-gradient(135deg, #10b981, #06b6d4)"
+                                : "linear-gradient(135deg, #fb7185, #a78bfa)"),
                           border: "none",
-                          color: "#fff",
+                          color: theme === "cyber" ? "#050c12" : "#fff",
                           fontSize: "14px",
                           fontWeight: 600,
                           fontFamily: "'Outfit', sans-serif",
@@ -1006,20 +1056,25 @@ export default function ContactSection({
                           transition: "all 0.2s",
                           boxShadow: sending
                             ? "none"
-                            : "0 4px 20px rgba(167,139,250,0.3)",
+                            : (theme === "cyber"
+                                ? "0 4px 20px rgba(16,185,129,0.35)"
+                                : "0 4px 20px rgba(167,139,250,0.3)"),
                         }}
                         onMouseEnter={(e) => {
                           if (!sending) {
-                            e.currentTarget.style.transform =
-                              "translateY(-2px)";
-                            e.currentTarget.style.boxShadow =
-                              "0 8px 30px rgba(167,139,250,0.45)";
+                            e.currentTarget.style.transform = "translateY(-2px)";
+                            e.currentTarget.style.boxShadow = theme === "cyber"
+                              ? "0 8px 30px rgba(16,185,129,0.5)"
+                              : "0 8px 30px rgba(167,139,250,0.45)";
                           }
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = "translateY(0)";
-                          e.currentTarget.style.boxShadow =
-                            "0 4px 20px rgba(167,139,250,0.3)";
+                          e.currentTarget.style.boxShadow = sending
+                            ? "none"
+                            : (theme === "cyber"
+                                ? "0 4px 20px rgba(16,185,129,0.35)"
+                                : "0 4px 20px rgba(167,139,250,0.3)");
                         }}
                       >
                         {sending ? (
@@ -1055,7 +1110,7 @@ export default function ContactSection({
                       </button>
 
                       <a
-                        href="/Resume Yash -1-1.pdf"
+                        href="/Full stack web resume.pdf"
                         target="_blank"
                         style={{
                           padding: "14px 18px",
@@ -1146,6 +1201,15 @@ export default function ContactSection({
           #contact input::placeholder, #contact textarea::placeholder { color: rgba(255,255,255,0.2); }
           #contact input, #contact textarea { color-scheme: dark; }
         `}</style>
+        <style>{`
+          @keyframes contactPulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.5;transform:scale(0.85);} }
+          @media (max-width: 1024px) {
+            .contact-main-grid {
+              grid-template-columns: 1fr !important;
+              gap: 40px !important;
+            }
+          }
+        `}</style>
       </section>
 
       {/* ===== CONTROLS NAV ===== */}
@@ -1158,7 +1222,7 @@ export default function ContactSection({
           zIndex: 1000,
           display: "flex",
           flexDirection: "column",
-          gap: "10px",
+          gap: "32px",
           alignItems: "center",
         }}
       >
@@ -1169,23 +1233,28 @@ export default function ContactSection({
               key={item.section}
               onClick={() => handleNavClick(item.section)}
               title={item.label}
+              className={isActive ? "active-nav-item" : ""}
               style={{
                 position: "relative",
                 width: isActive ? 46 : 40,
                 height: isActive ? 46 : 40,
                 borderRadius: isActive ? "14px" : "12px",
                 background: isActive
-                  ? "linear-gradient(135deg, #fb7185, #a78bfa)"
+                  ? theme === "cyber"
+                    ? "linear-gradient(135deg, #10b981, #06b6d4)"
+                    : "linear-gradient(135deg, #fb7185, #a78bfa)"
                   : "rgba(255,255,255,0.04)",
                 border: isActive ? "none" : "1px solid rgba(255,255,255,0.08)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 cursor: "pointer",
-                color: isActive ? "#fff" : "rgba(255,255,255,0.35)",
+                color: isActive ? (theme === "cyber" ? "#050c12" : "#fff") : "rgba(255,255,255,0.35)",
                 transition: "all 0.3s cubic-bezier(0.34,1.56,0.64,1)",
                 boxShadow: isActive
-                  ? "0 4px 20px rgba(251,113,133,0.35)"
+                  ? theme === "cyber"
+                    ? "0 4px 20px rgba(16,185,129,0.45)"
+                    : "0 4px 20px rgba(251,113,133,0.35)"
                   : "none",
                 backdropFilter: "blur(10px)",
               }}
@@ -1210,14 +1279,15 @@ export default function ContactSection({
               {/* Active dot */}
               {isActive && (
                 <div
+                  className="active-nav-dot"
                   style={{
                     position: "absolute",
                     right: -8,
                     width: 5,
                     height: 5,
                     borderRadius: "50%",
-                    background: "#fb7185",
-                    boxShadow: "0 0 8px #fb7185",
+                    background: theme === "cyber" ? "#06b6d4" : "#fb7185",
+                    boxShadow: theme === "cyber" ? "0 0 10px #06b6d4, 0 0 20px #06b6d4" : "0 0 8px #fb7185",
                   }}
                 />
               )}
@@ -1238,43 +1308,61 @@ export default function ContactSection({
         {/* Theme toggle */}
         <div
           onClick={toggleTheme}
-          title="Toggle Theme"
+          title={theme === "cyber" ? "Switch to Cosmic Violet Atmosphere" : "Switch to Cyber Emerald Atmosphere"}
           style={{
             width: 40,
             height: 40,
             borderRadius: "12px",
-            background: "rgba(255,255,255,0.04)",
-            border: "1px solid rgba(255,255,255,0.08)",
+            background: theme === "cyber" ? "rgba(16,185,129,0.12)" : "rgba(167,139,250,0.12)",
+            border: theme === "cyber" ? "1px solid rgba(16,185,129,0.35)" : "1px solid rgba(167,139,250,0.35)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             cursor: "pointer",
-            color: "rgba(255,255,255,0.4)",
+            color: theme === "cyber" ? "#10b981" : "#a78bfa",
             transition: "all 0.25s ease",
             backdropFilter: "blur(10px)",
+            boxShadow: theme === "cyber" ? "0 0 16px rgba(16,185,129,0.25)" : "0 0 16px rgba(167,139,250,0.25)",
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background = "rgba(232,255,71,0.08)";
-            e.currentTarget.style.color = "#e8ff47";
-            e.currentTarget.style.borderColor = "rgba(232,255,71,0.2)";
+            e.currentTarget.style.transform = "scale(1.12)";
+            e.currentTarget.style.boxShadow = theme === "cyber" ? "0 0 24px rgba(16,185,129,0.5)" : "0 0 24px rgba(167,139,250,0.5)";
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.background = "rgba(255,255,255,0.04)";
-            e.currentTarget.style.color = "rgba(255,255,255,0.4)";
-            e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)";
+            e.currentTarget.style.transform = "scale(1)";
+            e.currentTarget.style.boxShadow = theme === "cyber" ? "0 0 16px rgba(16,185,129,0.25)" : "0 0 16px rgba(167,139,250,0.25)";
           }}
         >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <circle cx="12" cy="12" r="5" />
-            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
-          </svg>
+          {theme === "cyber" ? (
+            /* Cyber Sparkle / Crystal Icon */
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+          ) : (
+            /* Cosmic Galaxy / Nebula Icon */
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+          )}
         </div>
       </div>
     </>

@@ -2,7 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export default function HeroSection({ activeSection }: { activeSection?: string }) {
+export default function HeroSection({
+  activeSection,
+  theme = "violet",
+}: {
+  activeSection?: string;
+  theme?: "violet" | "cyber";
+}) {
   const sectionRef = useRef<HTMLElement>(null);
   const [scrollY, setScrollY] = useState(0);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
@@ -116,7 +122,7 @@ export default function HeroSection({ activeSection }: { activeSection?: string 
         }}>YASH</div>
 
         {/* ===== PROFILE IMAGE CENTER ===== */}
-        <div style={{
+        <div className="hero-img-container" style={{
           position: "absolute", top: "50%", left: "50%",
           transform: `translate(-50%, -50%) ${parallaxMed} ${imgFloat}`,
           zIndex: 4,
@@ -125,18 +131,25 @@ export default function HeroSection({ activeSection }: { activeSection?: string 
           transition: "transform 0.08s ease",
         }}>
           {/* Rotating glow */}
-          <div style={{
-            position: "absolute", inset: "-16px",
-            borderRadius: "40% 60% 55% 45% / 45% 40% 60% 55%",
-            background: "conic-gradient(from 0deg, #e8ff47, #60a5fa, #a78bfa, #e8ff47)",
-            opacity: 0.22, filter: "blur(20px)",
-            animation: "rotateGlow 8s linear infinite",
-          }} />
+          <div
+            className="hero-img-glow"
+            style={{
+              position: "absolute", inset: "-16px",
+              borderRadius: "40% 60% 55% 45% / 45% 40% 60% 55%",
+              background: theme === "cyber"
+                ? "conic-gradient(from 0deg, #10b981, #06b6d4, #10b981, #34d399)"
+                : "conic-gradient(from 0deg, #e8ff47, #60a5fa, #a78bfa, #e8ff47)",
+              opacity: 0.25, filter: "blur(20px)",
+              animation: "rotateGlow 8s linear infinite",
+            }}
+          />
           {/* Conic border */}
           <div style={{
             position: "absolute", inset: "-3px",
             borderRadius: "36% 64% 51% 49% / 44% 38% 62% 56%",
-            background: "conic-gradient(from 0deg, #e8ff47 0%, transparent 30%, #60a5fa 60%, transparent 80%, #e8ff47 100%)",
+            background: theme === "cyber"
+              ? "conic-gradient(from 0deg, #10b981 0%, transparent 30%, #06b6d4 60%, transparent 80%, #10b981 100%)"
+              : "conic-gradient(from 0deg, #e8ff47 0%, transparent 30%, #60a5fa 60%, transparent 80%, #e8ff47 100%)",
             animation: "rotateGlow 6s linear infinite",
           }} />
           {/* Image */}
@@ -182,21 +195,34 @@ export default function HeroSection({ activeSection }: { activeSection?: string 
           </div> */}
 
           {/* Badge — Role */}
-          <div style={{
-            position: "absolute", bottom: "6%", left: "50%",
-            transform: "translateX(-50%)",
-            background: "rgba(8,8,16,0.88)", border: "1px solid rgba(167,139,250,0.3)",
-            borderRadius: "14px", padding: "8px 16px", backdropFilter: "blur(16px)",
-            animation: "floatB 4s ease-in-out infinite 1s", zIndex: 10, whiteSpace: "nowrap",
-          }}>
-            <div style={{ fontSize: "12px", color: "#a78bfa", fontFamily: "'Outfit'", fontWeight: 500, textAlign: "center" }}>
+          <div
+            className="hero-role-badge"
+            style={{
+              position: "absolute", bottom: "6%", left: "50%",
+              transform: "translateX(-50%)",
+              background: "rgba(8,8,16,0.88)",
+              border: `1px solid ${theme === "cyber" ? "rgba(16,185,129,0.35)" : "rgba(167,139,250,0.3)"}`,
+              borderRadius: "14px", padding: "8px 16px", backdropFilter: "blur(16px)",
+              animation: "floatB 4s ease-in-out infinite 1s", zIndex: 10, whiteSpace: "nowrap",
+            }}
+          >
+            <div
+              className="hero-role-text"
+              style={{
+                fontSize: "12px",
+                color: theme === "cyber" ? "#10b981" : "#a78bfa",
+                fontFamily: "'Outfit'",
+                fontWeight: 500,
+                textAlign: "center",
+              }}
+            >
               Fullstack Developer
             </div>
           </div>
         </div>
 
         {/* ===== LEFT TEXT ===== */}
-        <div style={{
+        <div className="hero-left-text" style={{
           position: "absolute", top: "50%", left: "5%",
           transform: `translateY(-50%) ${parallaxFast}`,
           zIndex: 6, maxWidth: 260,
@@ -223,7 +249,7 @@ export default function HeroSection({ activeSection }: { activeSection?: string 
         </div>
 
         {/* ===== RIGHT TEXT ===== */}
-        <div style={{
+        <div className="hero-right-text" style={{
           position: "absolute", top: "50%", right: "4%",
           transform: `translateY(-40%) ${parallaxFast}`,
           zIndex: 6, maxWidth: 260,
@@ -233,15 +259,15 @@ export default function HeroSection({ activeSection }: { activeSection?: string 
             transform: mounted ? "translateX(0)" : "translateX(40px)",
             transition: "all 0.9s ease 0.4s",
           }}>
-            <p style={{
+            <p className="hero-right-p" style={{
               fontFamily: "'Outfit'", fontSize: "13.5px", lineHeight: 1.8,
               color: "rgba(255,255,255,0.5)", margin: "0 0 24px",
               borderLeft: "2px solid rgba(232,255,71,0.3)", paddingLeft: "14px",
             }}>
-              BCA Final Year · Building complete web apps. 6 months at{" "}
+              BCA Final Year · Building complete web apps. 1 year at{" "}
               <span style={{ color: "#60a5fa" }}>PrimexMeta</span> as a permanent Fullstack Dev.
             </p>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginBottom: "24px" }}>
+            <div className="tags-container" style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginBottom: "24px" }}>
               {["React", "Next.js", "Node", "Supabase", "MySQL"].map((t) => (
                 <span key={t} style={{
                   padding: "3px 10px", borderRadius: "6px",
@@ -250,7 +276,7 @@ export default function HeroSection({ activeSection }: { activeSection?: string 
                 }}>{t}</span>
               ))}
             </div>
-            <a href="/Frontend resume.pdf" target="_blank" style={{
+            <a href="/Full stack web resume.pdf" target="_blank" style={{
               display: "inline-flex", alignItems: "center", gap: "8px",
               padding: "11px 22px", background: "#e8ff47", borderRadius: "10px",
               color: "#080810", textDecoration: "none", fontSize: "13px",
@@ -267,7 +293,7 @@ export default function HeroSection({ activeSection }: { activeSection?: string 
         </div>
 
         {/* ===== 3D STAT CARDS ===== */}
-        <div style={{
+        <div className="stat-card-left" style={{
           position: "absolute", bottom: "8%", left: "3%", zIndex: 7,
           opacity: mounted ? 1 : 0,
           transform: mounted
@@ -285,7 +311,7 @@ export default function HeroSection({ activeSection }: { activeSection?: string 
           </div>
         </div>
 
-        <div style={{
+        <div className="stat-card-right" style={{
           position: "absolute", bottom: "8%", right: "3%", zIndex: 7,
           opacity: mounted ? 1 : 0,
           transform: mounted
@@ -298,7 +324,7 @@ export default function HeroSection({ activeSection }: { activeSection?: string 
             borderRadius: "16px", padding: "14px 18px", backdropFilter: "blur(20px)", minWidth: "140px",
           }}>
             <div style={{ fontSize: "10px", color: "rgba(255,255,255,0.3)", fontFamily: "'Outfit'", marginBottom: "6px", textTransform: "uppercase", letterSpacing: "0.08em" }}>Experience</div>
-            <div style={{ fontSize: "28px", fontWeight: 700, fontFamily: "'Syne'", color: "#60a5fa" }}>6 mo</div>
+            <div style={{ fontSize: "28px", fontWeight: 700, fontFamily: "'Syne'", color: "#60a5fa" }}>1 yr</div>
             <div style={{ fontSize: "11px", color: "rgba(255,255,255,0.35)", fontFamily: "'Outfit'" }}>PrimexMeta</div>
           </div>
         </div>
@@ -343,7 +369,56 @@ export default function HeroSection({ activeSection }: { activeSection?: string 
           @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
           @keyframes scrollDot { 0%{transform:translateY(0);opacity:1;} 80%{transform:translateY(14px);opacity:0;} 100%{transform:translateY(0);opacity:0;} }
           @keyframes spinSlow { from{transform:translate(-50%,-50%) rotate(0deg);} to{transform:translate(-50%,-50%) rotate(360deg);} }
+          
+          @media (max-width: 1024px) {
+            .hero-left-text {
+              top: 15% !important;
+              left: 50% !important;
+              transform: translate(-50%, 0) !important;
+              text-align: center;
+              width: 90% !important;
+              max-width: 400px !important;
+            }
+            .hero-right-text {
+              top: auto !important;
+              bottom: 12% !important;
+              left: 50% !important;
+              right: auto !important;
+              transform: translate(-50%, 0) !important;
+              text-align: center;
+              width: 90% !important;
+              max-width: 400px !important;
+            }
+            .hero-right-p {
+              border-left: none !important;
+              padding-left: 0 !important;
+              text-align: center;
+            }
+            .tags-container {
+              justify-content: center !important;
+            }
+            .stat-card-left {
+              display: none !important;
+            }
+            .stat-card-right {
+              display: none !important;
+            }
+          }
         `}</style>
+        {/* Bottom divider from Hero to About */}
+        <div
+          className="section-divider-line"
+          style={{
+            position: "absolute",
+            bottom: 0,
+            left: 0,
+            right: 0,
+            height: "1px",
+            background:
+              "linear-gradient(90deg, transparent, rgba(167,139,250,0.3), rgba(96,165,250,0.3), transparent)",
+            zIndex: 10,
+          }}
+        />
       </section>
     </>
   );
