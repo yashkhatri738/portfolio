@@ -1,0 +1,417 @@
+.bento {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(210px, auto);
+  grid-template-areas:
+    "photo photo bio bio"
+    "photo photo stat work"
+    "loc edu stack stack";
+  gap: 1rem;
+}
+
+.bento > * {
+  padding: clamp(1.25rem, 2.2vw, 1.85rem);
+}
+
+.cardTitle {
+  font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.small {
+  color: var(--faint);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.bigNumber {
+  /* Right padding stops the gradient clip from shaving the last letter. */
+  padding-right: 0.1em;
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 1.5rem + 2.8vw, 4.25rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  background: linear-gradient(120deg, var(--lime), #b6f7c6 55%, var(--blue));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ─── Photo ──────────────────────────────────────────────────────────────── */
+
+/* The cutout portrait sits on its own glowing backdrop and leans out of the
+   card's top edge; the stage tilts in 3D with the pointer (see Interactions). */
+.bento > .photo {
+  grid-area: photo;
+  min-height: 460px;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  perspective: 1000px;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--ry, 0deg)) rotateY(var(--rx, 0deg));
+  transition: transform 0.6s var(--ease);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(120% 90% at 70% 110%, rgb(96 165 250 / 0.28), transparent 60%),
+    radial-gradient(90% 70% at 15% 0%, rgb(232 255 71 / 0.12), transparent 60%),
+    linear-gradient(160deg, #12121c, #0a0a12);
+}
+
+/* A faint grid so the backdrop reads as a "stage", not a flat fill. */
+.backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(ellipse at 65% 60%, #000 20%, transparent 75%);
+}
+
+.orb {
+  position: absolute;
+  right: 6%;
+  bottom: 32%;
+  width: 56%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--lime), #7ee0a0 40%, var(--blue) 75%);
+  filter: blur(46px);
+  opacity: 0.45;
+  animation: orb-breathe 6s ease-in-out infinite;
+}
+
+.ring {
+  position: absolute;
+  right: 4%;
+  bottom: 26%;
+  width: 60%;
+  aspect-ratio: 1;
+  border: 1px dashed rgb(232 255 71 / 0.35);
+  border-radius: 50%;
+  animation: ring-spin 40s linear infinite;
+}
+
+.monogram {
+  position: absolute;
+  top: 0.15em;
+  left: 0.2em;
+  font-family: var(--font-display);
+  font-size: clamp(6rem, 12vw, 11rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(255 255 255 / 0.1);
+  transform: translateZ(10px);
+}
+
+@keyframes orb-breathe {
+  50% {
+    transform: scale(1.12);
+    opacity: 0.6;
+  }
+}
+
+@keyframes ring-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Taller than the card and bottom-anchored, so the head breaks out of the top
+   edge while the suit is clipped by the card's bottom like a real frame. */
+.photoImg {
+  position: absolute;
+  right: 7%;
+  bottom: 0;
+  z-index: 1;
+  width: auto;
+  height: 106%;
+  max-width: 70%;
+  object-fit: contain;
+  object-position: bottom right;
+  /* Soften the photo's hard-cropped shoulders and bottom into the backdrop. */
+  mask-image:
+    linear-gradient(to right, transparent, #000 22%, #000 78%, transparent),
+    linear-gradient(to bottom, #000 75%, transparent);
+  mask-composite: intersect;
+  filter: drop-shadow(0 24px 40px rgb(0 0 0 / 0.55)) drop-shadow(0 0 28px rgb(232 255 71 / 0.12));
+  transform: translateZ(60px);
+  transform-origin: bottom center;
+  transition:
+    transform 0.8s var(--ease),
+    filter 0.8s var(--ease);
+}
+
+.photo:hover .photoImg {
+  transform: translateZ(80px) scale(1.03);
+  filter: drop-shadow(0 30px 50px rgb(0 0 0 / 0.6)) drop-shadow(0 0 36px rgb(232 255 71 / 0.25));
+}
+
+.photo::before {
+  z-index: 1;
+}
+
+.photoCaption {
+  position: absolute;
+  inset: auto auto 0 0;
+  z-index: 2;
+  display: grid;
+  gap: 0.15rem;
+  /* Extra left room: the depth below scales the caption out from the card's
+     centre, which nudges it toward the left edge. */
+  padding: 1.75rem 1.75rem 1.75rem clamp(2rem, 3vw, 2.75rem);
+  color: var(--muted);
+  font-size: 0.95rem;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 0.8);
+  transform: translateZ(40px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage {
+    transform: none;
+  }
+
+  .orb,
+  .ring {
+    animation: none;
+  }
+}
+
+.photoName {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+/* ─── Bio ────────────────────────────────────────────────────────────────── */
+
+.bio {
+  grid-area: bio;
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  color: var(--muted);
+}
+
+.bio .cardTitle {
+  color: var(--text);
+}
+
+/* ─── Small cards ────────────────────────────────────────────────────────── */
+
+.stat,
+.work,
+.edu {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.stat {
+  grid-area: stat;
+}
+
+.work {
+  grid-area: work;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgb(167 139 250 / 0.16), transparent 60%),
+    var(--card);
+}
+
+.company {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 0.6rem + 1.2vw, 1.65rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.role {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.liveDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 12px var(--ok);
+}
+
+.location {
+  grid-area: loc;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.2rem;
+}
+
+.place {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.time {
+  color: var(--lime);
+  font-family: var(--font-code);
+  font-size: 0.9rem;
+}
+
+/* Radar rings pinging out from the top-right corner. */
+.radar {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 18px var(--lime);
+}
+
+.radar span {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--lime);
+  border-radius: 50%;
+  animation: ping 3s var(--ease) infinite;
+}
+
+.radar span:nth-child(2) {
+  animation-delay: 1s;
+}
+
+.radar span:nth-child(3) {
+  animation-delay: 2s;
+}
+
+@keyframes ping {
+  from {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(7);
+    opacity: 0;
+  }
+}
+
+.edu {
+  grid-area: edu;
+}
+
+/* ─── Stack card ─────────────────────────────────────────────────────────── */
+
+.stack {
+  grid-area: stack;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.03);
+  transition:
+    transform 0.5s var(--ease),
+    border-color 0.4s var(--ease),
+    box-shadow 0.4s var(--ease),
+    background-color 0.4s var(--ease);
+}
+
+.icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+.icon:hover {
+  transform: translateY(-6px) rotate(-6deg);
+  border-color: color-mix(in srgb, var(--c) 60%, transparent);
+  background: color-mix(in srgb, var(--c) 12%, transparent);
+  box-shadow: 0 12px 30px -10px color-mix(in srgb, var(--c) 70%, transparent);
+}
+
+@media (max-width: 1024px) {
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "photo photo"
+      "bio bio"
+      "stat work"
+      "loc edu"
+      "stack stack";
+  }
+
+  .bento > .photo {
+    min-height: 420px;
+  }
+}
+
+@media (max-width: 560px) {
+  /* Only the two number cards share a row; text-heavy cards get the full width. */
+  .bento {
+    grid-auto-rows: auto;
+    grid-template-areas:
+      "photo photo"
+      "bio bio"
+      "stat edu"
+      "work work"
+      "loc loc"
+      "stack stack";
+  }
+
+  .stat,
+  .work,
+  .location,
+  .edu {
+    min-height: 170px;
+  }
+
+  .bigNumber {
+    font-size: 2.25rem;
+  }
+
+  .icon {
+    width: 54px;
+    height: 54px;
+  }
+}

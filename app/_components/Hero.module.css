@@ -1,0 +1,290 @@
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 100svh;
+  padding: clamp(6.5rem, 12vh, 8rem) 0 2.25rem;
+  overflow: hidden;
+}
+
+/* ─── Intro loader ───────────────────────────────────────────────────────── */
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: var(--gutter);
+  background: var(--bg);
+  /* Safety net: never let the loader trap the page if scripts stall. */
+  animation: loader-failsafe 0.01s 6s forwards;
+}
+
+.loaderName {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 3vw, 2rem);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.loaderCount {
+  font-family: var(--font-display);
+  font-size: clamp(5rem, 22vw, 17rem);
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  color: var(--lime);
+  font-variant-numeric: tabular-nums;
+}
+
+.loaderBar {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--lime), var(--violet));
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+@keyframes loader-failsafe {
+  to {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+/* ─── Backdrop ───────────────────────────────────────────────────────────── */
+
+.grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+  background-size: 76px 76px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 55% 40%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 75% 65% at 55% 40%, #000 20%, transparent 75%);
+}
+
+.glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(38% 48% at 74% 44%, rgb(167 139 250 / 0.2), transparent 70%),
+    radial-gradient(28% 36% at 62% 72%, rgb(232 255 71 / 0.09), transparent 70%),
+    radial-gradient(30% 40% at 10% 10%, rgb(96 165 250 / 0.08), transparent 70%);
+}
+
+.scene {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -6%;
+  z-index: 1;
+  width: 62%;
+}
+
+/* ─── Content ────────────────────────────────────────────────────────────── */
+
+.inner {
+  position: relative;
+  z-index: 2;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.45rem 1rem 0.45rem 0.8rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.04);
+  backdrop-filter: blur(10px);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(74 222 128 / 0.6);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 10px rgb(74 222 128 / 0);
+  }
+}
+
+.name {
+  margin: clamp(1.25rem, 3vw, 2rem) 0 clamp(1.75rem, 4vw, 2.75rem);
+  /* "KHATRI" in Syne 800 measures about 6.15em; 14.2vw keeps it inside the container
+     from a 390px phone up, and 13rem caps it on wide screens. */
+  font-size: clamp(2.75rem, 14.2vw, 13rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+
+/* Each line masks its letters so they can rise into view. Once split into
+   per-letter elements the word could wrap between letters, so forbid that. */
+.line {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.line + .line {
+  margin-top: -0.14em;
+}
+
+.lineOutline .char,
+.lineOutline [data-hero-line] {
+  background-image: linear-gradient(180deg, var(--lime) 10%, var(--violet) 70%, #6d5dfc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* The char divs paint their own gradient, so the parent must not double it. */
+.lineOutline [data-hero-line]:has(.char) {
+  background-image: none;
+}
+
+.char {
+  transition: color 0.35s var(--ease);
+}
+
+.char:hover {
+  color: var(--lime);
+}
+
+.lineOutline .char:hover {
+  background-image: linear-gradient(180deg, var(--text), var(--text));
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.75rem 3rem;
+}
+
+.intro {
+  max-width: 44ch;
+  color: var(--muted);
+  font-size: clamp(1.0625rem, 1rem + 0.45vw, 1.35rem);
+  line-height: 1.55;
+}
+
+.intro strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-top: clamp(2.5rem, 7vh, 4.5rem);
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem clamp(1.5rem, 5vw, 4rem);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.15rem;
+}
+
+.stat dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 1.1rem + 1vw, 2rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.stat dt {
+  color: var(--faint);
+  font-size: 0.85rem;
+}
+
+.scroll {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  transition:
+    border-color 0.3s var(--ease),
+    color 0.3s var(--ease);
+}
+
+.scroll svg {
+  animation: bob 2s var(--ease) infinite;
+}
+
+.scroll:hover {
+  border-color: var(--lime);
+  color: var(--lime);
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(-3px);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+@media (max-width: 820px) {
+  .scene {
+    top: -4%;
+    bottom: auto;
+    right: -40%;
+    width: 130%;
+    height: 68%;
+    opacity: 0.6;
+  }
+
+  .scroll {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+}
